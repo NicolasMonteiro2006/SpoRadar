@@ -33,6 +33,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         final String authHeader = request.getHeader("Authorization");
         if (authHeader == null || !authHeader.startsWith("Bearer ")) {
+            System.out.println("DEBUG JWT [" + request.getMethod() + " " + request.getRequestURI() + "]: Sem header Bearer!");
             filterChain.doFilter(request, response);
             return;
         }
@@ -40,11 +41,14 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         try {
             final String jwt = authHeader.substring(7);
             final String userEmail = jwtService.extrairUsername(jwt);
+            System.out.println("DEBUG JWT [" + request.getRequestURI() + "]: Email extraído = " + userEmail);
 
             if (userEmail != null && SecurityContextHolder.getContext().getAuthentication() == null) {
                 UserDetails userDetails = this.userDetailsService.loadUserByUsername(userEmail);
+                boolean valido = jwtService.tokenValido(jwt, userDetails);
+                System.out.println("DEBUG JWT: Token válido = " + valido + " | Authorities = " + userDetails.getAuthorities());
 
-                if (jwtService.tokenValido(jwt, userDetails)) {
+                if (valido) {
                     UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken(
                             userDetails,
                             null,
@@ -54,8 +58,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                     SecurityContextHolder.getContext().setAuthentication(authToken);
                 }
             }
-        } catch (Exception ignored) {
-            // Token inválido ou expirado segue sem autenticação
+        } catch (Exception e) {
+            System.err.println("DEBUG JWT ERRO [" + request.getRequestURI() + "]: " + e.getClass().getSimpleName() + " -> " + e.getMessage());
         }
 
         filterChain.doFilter(request, response);

@@ -13,23 +13,16 @@ import java.util.Optional;
 public class GeocodingService {
 
     private final RestClient restClient;
-    // SRID 4326 é o padrão mundial de GPS (WGS84)
     private final GeometryFactory geometryFactory = new GeometryFactory(new PrecisionModel(), 4326);
 
-    // Record interno para mapear apenas lat e lon do JSON do OpenStreetMap
-    private record NominatimResponse(String lat, String lon) {}
-
     public GeocodingService() {
-        // O OpenStreetMap exige um User-Agent identificando a aplicação
         this.restClient = RestClient.builder()
                 .baseUrl("https://nominatim.openstreetmap.org")
-                .defaultHeader("User-Agent", "RadarFutebolApp/1.0 (contato@radarfutebol.com.br)")
+                .defaultHeader("User-Agent", "SpoRadar/1.0 (contato@sporadar.app)")
+                .defaultHeader("Accept", "application/json")
                 .build();
     }
 
-    /**
-     * Busca as coordenadas (Point com X=Longitude, Y=Latitude) de um endereço, estádio ou cidade.
-     */
     public Optional<Point> buscarCoordenadas(String consulta) {
         try {
             NominatimResponse[] resultados = restClient.get()
@@ -45,14 +38,13 @@ public class GeocodingService {
             if (resultados != null && resultados.length > 0) {
                 double lat = Double.parseDouble(resultados[0].lat());
                 double lon = Double.parseDouble(resultados[0].lon());
-
-                // ATENÇÃO: No padrão PostGIS/JTS, Coordinate recebe (Longitude, Latitude) -> (X, Y)
-                Point ponto = geometryFactory.createPoint(new Coordinate(lon, lat));
-                return Optional.of(ponto);
+                return Optional.of(geometryFactory.createPoint(new Coordinate(lon, lat)));
             }
         } catch (Exception e) {
             System.err.println("Erro ao buscar coordenadas para '" + consulta + "': " + e.getMessage());
         }
         return Optional.empty();
     }
+
+    public record NominatimResponse(String lat, String lon, String display_name) {}
 }
