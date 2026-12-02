@@ -37,15 +37,22 @@ public class FutebolSyncService {
 
     private record ApiFootballResponse(List<FixtureItem> response) {}
     private record FixtureItem(FixtureInfo fixture, LeagueInfo league, TeamsInfo teams) {}
-    private record FixtureInfo(Long id, String date, VenueInfo venue) {}
+    private record FixtureInfo(Long id, String date, VenueInfo venue, StatusInfo status) {}
     private record VenueInfo(String name, String city) {}
     private record LeagueInfo(Integer id, String name, String logo, String country) {}
     private record TeamsInfo(TeamDetail home, TeamDetail away) {}
     private record TeamDetail(Integer id, String name, String logo) {}
+    private record StatusInfo(String shortStatus, String longStatus) {
+    // Mapeamento para o campo JSON "short" da API-Football
+    @com.fasterxml.jackson.annotation.JsonProperty("short")
+    public String shortStatus() { return shortStatus; }
+    }
 
     private record ApiTeamsResponse(List<TeamWrapper> response) {}
     private record TeamWrapper(TeamInfo team) {}
     private record TeamInfo(Integer id, String name, String country, String logo, Boolean national) {}
+
+    
 
     public FutebolSyncService(
             @Value("${api.football.url}") String apiUrl,
@@ -119,8 +126,11 @@ public class FutebolSyncService {
             }
 
             for (FixtureItem item : resposta.response()) {
-                if (item.league() == null || !"Brazil".equalsIgnoreCase(item.league().country())) {
-                    continue;
+                if (item.fixture() != null && item.fixture().status() != null) {
+                    String st = item.fixture().status().shortStatus();
+                    if (st != null && List.of("CANC", "PST", "SUSP", "ABD", "WO").contains(st.toUpperCase())) {
+                        continue;
+                    }
                 }
 
                 String nomeLiga = item.league().name();
@@ -222,11 +232,12 @@ public class FutebolSyncService {
     }
 
     private Estadio obterOuCriarEstadio(String nome, String cidade, String pais) {
-        Optional<Estadio> existente = estadioRepository.findByNomeIgnoreCase(nome);
+        String cidadeNorm = (cidade != null && !cidade.isBlank()) ? cidade.trim() : "Desconhecida";
+        Optional<Estadio> existente = estadioRepository.findByNomeIgnoreCaseAndCidadeIgnoreCase(nome.trim(), cidadeNorm);
         if (existente.isPresent()) {
             return existente.get();
         }
-
+        
         String termoBusca = nome + (cidade != null && !cidade.isBlank() ? ", " + cidade : "") + ", " + pais;
         Optional<Point> coordenadas = geocodingService.buscarCoordenadas(termoBusca);
 

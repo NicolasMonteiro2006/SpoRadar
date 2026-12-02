@@ -5,7 +5,10 @@ import lombok.*;
 import org.locationtech.jts.geom.Point;
 
 @Entity
-@Table(name = "estadios")
+@Table(
+    name = "estadios",
+    uniqueConstraints = @UniqueConstraint(columnNames = {"nome", "cidade"})
+)
 @Getter
 @Setter
 @NoArgsConstructor

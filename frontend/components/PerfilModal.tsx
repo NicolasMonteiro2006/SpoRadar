@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { API_URL } from "@/utils/api";
 import { Camera } from "lucide-react";
 import { UsuarioLogado } from "@/types";
 import { redimensionarFotoPerfil } from "@/utils/imagemPerfil";
@@ -70,7 +71,7 @@ export default function PerfilModal({
     setMensagem(null);
 
     try {
-      const res = await fetch("http://localhost:8080/api/usuarios/me", {
+      const res = await fetch(`${API_URL}/api/usuarios/me`, {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",
@@ -112,7 +113,7 @@ export default function PerfilModal({
   const handleExcluirConta = async () => {
     setErro(null);
     try {
-      const res = await fetch("http://localhost:8080/api/usuarios/me", {
+      const res = await fetch(`${API_URL}/api/usuarios/me`, {
         method: "DELETE",
         headers: { Authorization: `Bearer ${usuario.token}` },
       });
@@ -134,7 +135,7 @@ export default function PerfilModal({
     setErro(null);
     setMensagem(null);
     try {
-      const res = await fetch("http://localhost:8080/api/partidas/sincronizar?dias=2", {
+      const res = await fetch(`${API_URL}/api/partidas/sincronizar?dias=2`, {
         method: "POST",
         headers: { Authorization: `Bearer ${usuario.token}` },
       });
@@ -164,7 +165,7 @@ export default function PerfilModal({
     setErro(null);
     setMensagem(null);
     try {
-      const res = await fetch("http://localhost:8080/api/clubes/sincronizar-brasil", {
+      const res = await fetch(`${API_URL}/api/clubes/sincronizar-brasil`, {
         method: "POST",
         headers: { Authorization: `Bearer ${usuario.token}` },
       });

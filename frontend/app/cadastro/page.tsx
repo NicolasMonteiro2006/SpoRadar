@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useMemo } from "react";
+import { API_URL } from "@/utils/api";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Trophy, Loader2, Camera, MapPin, ShieldCheck, X } from "lucide-react";
@@ -73,7 +74,7 @@ export default function CadastroPage() {
         ? `?esporte=FUTEBOL&busca=${encodeURIComponent(buscaClube.trim())}`
         : `?esporte=FUTEBOL`;
 
-      fetch(`http://localhost:8080/api/clubes${query}`)
+      fetch(`${API_URL}/api/clubes${query}`)
         .then((res) => (res.ok ? res.json() : []))
         .then((lista: ClubeResumo[]) => setClubesEncontrados(lista))
         .catch(() => setClubesEncontrados([]));
@@ -127,7 +128,7 @@ export default function CadastroPage() {
 
     setCarregando(true);
     try {
-      const res = await fetch("http://localhost:8080/api/auth/cadastro", {
+      const res = await fetch(`${API_URL}/api/auth/cadastro`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

@@ -12,8 +12,10 @@ export interface Partida {
   timeCasaLogo?: string;
   timeVisitante: string;
   timeVisitanteLogo?: string;
-  estadioNome: string;
-  estadioCidade: string;
+  estadio?: string;
+  cidadeEstadio?: string;
+  estadioNome?: string;
+  estadioCidade?: string;
   dataHora: string;
   latitude: number;
   longitude: number;
@@ -105,6 +107,9 @@ export default function MapaEstadios({
 
     // Marcadores das partidas
     partidas.forEach((partida) => {
+      const nomeEstadio = partida.estadio || partida.estadioNome || "Estádio a definir";
+      const cidadeEstadio = partida.cidadeEstadio || partida.estadioCidade || "";
+      const localTexto = cidadeEstadio ? `${nomeEstadio} (${cidadeEstadio})` : nomeEstadio;
       const selecionada = partidaSelecionada?.id === partida.id;
       const escudo = partida.timeCasaLogo || partida.campeonatoLogo || "";
 

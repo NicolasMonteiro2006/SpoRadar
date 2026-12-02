@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { API_URL } from "@/utils/api";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Trophy, Loader2 } from "lucide-react";
@@ -18,7 +19,7 @@ export default function LoginPage() {
     setCarregando(true);
 
     try {
-      const res = await fetch("http://localhost:8080/api/auth/login", {
+      const res = await fetch(`${API_URL}/api/auth/login`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, senha }),

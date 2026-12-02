@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useMemo } from "react";
+import { API_URL } from "@/utils/api";
 import { useRouter } from "next/navigation";
 import dynamic from "next/dynamic";
 import { Loader2 } from "lucide-react";
@@ -163,7 +164,9 @@ export default function Home() {
           raioKm={raioKm}
           onAmpliarRaio={(novoRaio) => {
             setRaioKm(novoRaio);
-            buscarPartidas({ cidade: cidadeInput, raio: novoRaio });
+            cidadeInput === "Minha localização atual"
+              ? buscarPartidas({ lat: centroMapa.lat, lon: centroMapa.lon, raio: novoRaio })
+              : buscarPartidas({ cidade: cidadeInput, raio: novoRaio });
           }}
           partidaSelecionada={partidaSelecionada}
           onSelecionarPartida={setPartidaSelecionada}

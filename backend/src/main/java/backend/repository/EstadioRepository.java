@@ -6,4 +6,5 @@ import java.util.Optional;
 
 public interface EstadioRepository extends JpaRepository<Estadio, Long> {
     Optional<Estadio> findByNomeIgnoreCase(String nome);
+    Optional<Estadio> findByNomeIgnoreCaseAndCidadeIgnoreCase(String nome, String cidade);
 }

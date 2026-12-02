@@ -62,7 +62,7 @@ public class AuthController {
                     .body(Map.of("erro", "É necessário ter pelo menos " + IDADE_MINIMA + " anos para criar uma conta."));
         }
 
-        Role roleInicial = usuarioRepository.count() == 0 ? Role.ROLE_ADMIN : Role.ROLE_USER;
+        Role roleInicial = Role.ROLE_USER;
 
         Set<String> esportes = req.esportesPreferidos() != null && !req.esportesPreferidos().isEmpty()
                 ? new LinkedHashSet<>(req.esportesPreferidos())

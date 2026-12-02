@@ -5,6 +5,7 @@ import backend.model.Clube;
 import backend.model.Usuario;
 import backend.repository.ClubeRepository;
 import backend.repository.UsuarioRepository;
+import backend.security.JwtService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -21,10 +22,15 @@ public class UsuarioLgpdController {
 
     private final UsuarioRepository usuarioRepository;
     private final ClubeRepository clubeRepository;
+    private final JwtService jwtService;
 
-    public UsuarioLgpdController(UsuarioRepository usuarioRepository, ClubeRepository clubeRepository) {
+    public UsuarioLgpdController(
+            UsuarioRepository usuarioRepository,
+            ClubeRepository clubeRepository,
+            JwtService jwtService) {
         this.usuarioRepository = usuarioRepository;
         this.clubeRepository = clubeRepository;
+        this.jwtService = jwtService;
     }
 
     @PutMapping("/me")
@@ -57,7 +63,8 @@ public class UsuarioLgpdController {
         }
 
         usuarioRepository.save(usuario);
-        return ResponseEntity.ok(AuthController.toAuthResponse(null, usuario));
+        String novoToken = jwtService.gerarToken(usuario);
+        return ResponseEntity.ok(AuthController.toAuthResponse(novoToken, usuario));
     }
 
     @DeleteMapping("/me")
